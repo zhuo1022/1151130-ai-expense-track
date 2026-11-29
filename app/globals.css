@@ -1,26 +1,132 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* 可愛奶油風配色 */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: #fff7ee;
+  --color-card: #ffffff;
+  --color-ink: #4a3b33;
+  --color-ink-soft: #9a8a80;
+  --color-line: #f1e6dc;
+  --color-peach: #ff9b76;
+  --color-peach-deep: #f2784f;
+  --color-peach-soft: #ffe6da;
+  --color-mint: #4cbf96;
+  --color-mint-soft: #ddf5ec;
+  --color-rose: #ee6b74;
+  --font-sans: var(--font-nunito), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: #f6ece2;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f6ece2;
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== 手帳風（landing page）===== */
+/* 手寫字：中文用霞鶩文楷，英文塗鴉用 Caveat（字型變數由 Landing 載入） */
+@utility font-hand {
+  font-family: var(--font-wenkai), "PingFang TC", "Microsoft JhengHei", serif;
+}
+@utility font-script {
+  font-family: var(--font-caveat), cursive;
+}
+/* 方格紙 */
+.paper-grid {
+  background-color: #fffdf6;
+  background-image:
+    linear-gradient(#f1e8da 1px, transparent 1px),
+    linear-gradient(90deg, #f1e8da 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+/* 橫線筆記紙＋紅色邊線 */
+.paper-lined {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(90deg, transparent 39px, #f6b8b8 39px, #f6b8b8 41px, transparent 41px),
+    repeating-linear-gradient(transparent 0 31px, #e6edf6 31px 32px);
+}
+/* 紙膠帶：斜紋＋鋸齒邊 */
+.washi {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 0.35) 0 5px,
+    transparent 5px 10px
+  );
+  clip-path: polygon(
+    0 8%, 4% 0, 96% 0, 100% 10%, 97% 25%, 100% 40%, 97% 55%, 100% 70%, 97% 85%, 100% 100%,
+    4% 100%, 0 90%, 3% 75%, 0 60%, 3% 45%, 0 30%, 3% 18%
+  );
+  box-shadow: 0 1px 2px rgb(74 59 51 / 0.12);
+}
+.washi-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.6) 1.5px, transparent 2px);
+  background-size: 9px 9px;
+}
+/* 貼紙：白色描邊＋陰影 */
+.sticker {
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 10px -2px rgb(74 59 51 / 0.22);
+}
+/* 螢光筆畫重點 */
+.marker {
+  background: linear-gradient(transparent 58%, #ffe680 58%, #ffe680 92%, transparent 92%);
+  padding: 0 0.1em;
+}
+/* 票券兩側的半圓缺口 */
+.ticket {
+  --notch: 14px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+/* 橫向捲動列隱藏捲軸 */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.animate-sheet-up {
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+.animate-pop-in {
+  animation: pop-in 0.25s ease-out;
 }
