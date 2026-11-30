@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { daysOfMonth, shiftMonth, toDayKey, todayKey } from "@/lib/date";
 import { apiFetch } from "@/lib/api";
 import type { PublicUser } from "@/lib/auth";
-import type { ExpenseRecord, YearStats } from "@/lib/format";
+import type { ExpenseRecord, YearData } from "@/lib/format";
 import AddSheet from "./AddSheet";
 import BottomNav, { type Tab } from "./BottomNav";
 import DateStrip from "./DateStrip";
@@ -12,7 +13,7 @@ import DayView from "./DayView";
 import EditSheet from "./EditSheet";
 import { Tape, TAPES } from "./notebook";
 import Piggy from "./Piggy";
-import StatsView, { type StatsMode } from "./StatsView";
+import StatsView, { type StatsMode, type StatsPerson } from "./StatsView";
 
 // 「今天」只在瀏覽器端計算，避免預渲染時的日期與使用者當下不同
 const noopSubscribe = () => () => {};
@@ -30,7 +31,8 @@ export default function ExpenseApp({ user }: { user: PublicUser }) {
   const [cache, setCache] = useState<Record<string, ExpenseRecord[]>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [statsMode, setStatsMode] = useState<StatsMode>("month");
-  const [yearCache, setYearCache] = useState<Record<string, YearStats>>({});
+  const [yearCache, setYearCache] = useState<Record<string, YearData>>({});
+  const [statsPerson, setStatsPerson] = useState<StatsPerson>(null);
 
   const selectedDay = picked ?? today;
   const month = selectedDay?.slice(0, 7) ?? null;
@@ -222,8 +224,11 @@ export default function ExpenseApp({ user }: { user: PublicUser }) {
                 month={month}
                 currentMonth={today.slice(0, 7)}
                 records={monthRecords}
-                yearStats={year ? yearCache[year] : undefined}
+                yearData={year ? yearCache[year] : undefined}
                 onPickMonth={pickMonth}
+                person={statsPerson}
+                onPerson={setStatsPerson}
+                currentUserId={user.id}
               />
             )}
           </>
@@ -260,8 +265,8 @@ async function loadMonth(month: string): Promise<ExpenseRecord[]> {
   return data.records;
 }
 
-function loadYear(year: string): Promise<YearStats> {
-  return apiFetch<YearStats>(`/api/stats?year=${year}`);
+function loadYear(year: string): Promise<YearData> {
+  return apiFetch<YearData>(`/api/stats?year=${year}`);
 }
 
 function UserMenu({ user }: { user: PublicUser }) {
@@ -297,10 +302,16 @@ function UserMenu({ user }: { user: PublicUser }) {
               <p className="font-hand truncate text-lg font-bold">{user.name}</p>
               <p className="truncate text-xs text-ink-soft">{user.email}</p>
             </div>
+            <Link
+              href="/login"
+              className="font-hand mt-1 block w-full rounded-md px-3 py-2 text-left text-base font-bold hover:bg-white/60"
+            >
+              🏠 回首頁
+            </Link>
             <button
               onClick={logout}
               disabled={leaving}
-              className="font-hand mt-1 w-full rounded-md px-3 py-2 text-left text-base font-bold text-rose hover:bg-white/60 disabled:opacity-50"
+              className="font-hand w-full rounded-md px-3 py-2 text-left text-base font-bold text-rose hover:bg-white/60 disabled:opacity-50"
             >
               {leaving ? "登出中…" : "👋 登出"}
             </button>

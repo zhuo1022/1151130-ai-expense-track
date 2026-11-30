@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { CATEGORY_META } from "@/lib/categories";
-import AuthForm from "./AuthForm";
 import Chick from "./Chick";
 import { BrandLogo, NotebookCard, NotebookFooter, notebookPageClass, Squiggle, Tape, TAPES } from "./notebook";
 import Piggy from "./Piggy";
@@ -21,7 +20,7 @@ const NOTES = [
   { emoji: "🔒", title: "只有本人能改", text: "大家都看得到，但只有記帳的人能修改或刪除。", bg: "#ffe6cf", tape: TAPES.pink, rotate: "rotate-1" },
 ];
 
-export default function Landing() {
+export default function Landing({ navAction, loginCard }: { navAction: React.ReactNode; loginCard: React.ReactNode }) {
   return (
     <div className={notebookPageClass}>
       {/* 導覽列 */}
@@ -34,12 +33,7 @@ export default function Landing() {
           <a href="#features" className="font-hand hidden px-2 py-2 text-base text-ink-soft hover:text-ink sm:block">
             功能
           </a>
-          <Link
-            href="/signup"
-            className="font-hand relative rotate-2 rounded-md bg-[#fff3b0] px-4 py-2 text-base font-bold shadow-[2px_3px_0_#e8d3b0] transition hover:rotate-0 active:scale-95"
-          >
-            加入帳本 →
-          </Link>
+          {navAction}
         </nav>
       </header>
 
@@ -84,7 +78,7 @@ export default function Landing() {
           {/* 登入：活頁筆記紙 */}
           <div id="login" className="mx-auto w-full max-w-md scroll-mt-8">
             <NotebookCard sticker={<Chick className="size-11" />}>
-              <AuthForm mode="login" />
+              {loginCard}
             </NotebookCard>
           </div>
         </section>
@@ -161,6 +155,23 @@ export default function Landing() {
       </main>
 
       <NotebookFooter />
+    </div>
+  );
+}
+
+/** 已登入的人回到首頁時，登入卡片換成「進入帳本」 */
+export function WelcomeBack({ name }: { name: string }) {
+  return (
+    <div className="w-full text-center">
+      <Piggy coin className="mx-auto size-20" />
+      <h2 className="mt-3 text-2xl font-extrabold">嗨，{name}！</h2>
+      <p className="mt-1 text-sm text-ink-soft">你已經登入囉，小豬在帳本裡等你 ✨</p>
+      <Link
+        href="/"
+        className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#ffb08f] to-peach-deep text-lg font-extrabold text-white shadow-[0_10px_20px_-8px_rgba(242,120,79,0.8)] transition active:scale-[0.98]"
+      >
+        📒 進入帳本
+      </Link>
     </div>
   );
 }

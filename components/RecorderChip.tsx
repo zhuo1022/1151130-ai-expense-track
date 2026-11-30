@@ -11,7 +11,7 @@ const PALETTE = [
   { bg: "#D9F4F4", fg: "#23757A" },
 ];
 
-function colorFor(id: string) {
+export function colorFor(id: string) {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return PALETTE[h % PALETTE.length];
